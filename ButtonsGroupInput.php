@@ -32,13 +32,13 @@ class ButtonsGroupInput extends InputWidget
      */
     public function run()
     {
-        $options = [
-            'class' => 'btn-group',
+        $options = $this->options + [
             'data-toggle' => 'buttons',
             'item' => [$this, 'renderItem'],
         ];
+        Html::addCssClass($options, 'btn-group');
 
-        if ($this->name) {
+        if (!$this->hasModel()) {
             $type = $this->radio ? 'radioList' : 'checkboxList';
 
             $result = Html::$type(
@@ -74,17 +74,21 @@ class ButtonsGroupInput extends InputWidget
     {
         $input = $this->radio ? 'radio' : 'checkbox';
 
-        return Html::$input(
-            $name,
-            $checked,
-            [
-                'value' => $value,
-                'label' => $label,
-                'container' => false,
-                'labelOptions' => [
-                    'class' => 'btn btn-' . $this->type . ' btn-' . $this->size . ($checked ? ' active' : ''),
-                ],
-            ]
-        );
+        $options = isset($this->options['itemOptions']) ? $this->options['itemOptions'] : [];
+        $options['value'] = $value;
+        $options['checked'] = $checked;
+        $options['label'] = !empty($this->options['encode']) ? Html::encode($label) : $label;
+        $options['container'] = false;
+
+        $labelOptions = isset($options['labelOptions']) ? $options['labelOptions'] : [];
+        Html::addCssClass($labelOptions, 'btn');
+        Html::addCssClass($labelOptions, 'btn-' . $this->type);
+        Html::addCssClass($labelOptions, 'btn-' . $this->size);
+        if ($checked) {
+            Html::addCssClass($labelOptions, 'active');
+        }
+        $options['labelOptions'] = $labelOptions;
+
+        return Html::$input($name, $checked, $options);
     }
 }
